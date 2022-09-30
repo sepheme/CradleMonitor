@@ -15,7 +15,7 @@ import com.google.firebase.database.FirebaseDatabase;
 public class MainActivity extends AppCompatActivity {
 
     private Firebase
-            motionGet, soundGet, tempGet;
+            motionValue, soundValue, tempValue, netValue, motorValue, fanValue ;
 
     private DatabaseReference
             databaseReference;
@@ -32,9 +32,13 @@ public class MainActivity extends AppCompatActivity {
         Firebase.setAndroidContext(this);
         databaseReference = FirebaseDatabase.getInstance().getReference();
 
-        motionGet = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/values/motion");
-        soundGet = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/values/sound");
-        tempGet = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/values/temp");
+        motorValue = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/motor/crib");
+        netValue = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/motor/net");
+        fanValue = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/motor/fan");
+
+        motionValue = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/values/motion");
+        soundValue = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/values/sound");
+        tempValue = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/values/temp");
 
 //        View Components
         motionRes = findViewById(R.id.motionVal);
@@ -42,7 +46,7 @@ public class MainActivity extends AppCompatActivity {
         tempRes = findViewById(R.id.tempVal);
 
 //        Event Listeners
-        motionGet.addValueEventListener(new ValueEventListener() {
+        motionValue.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
                 String value = dataSnapshot.getValue().toString();
@@ -55,7 +59,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        soundGet.addValueEventListener(new ValueEventListener() {
+        soundValue.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
                 String value = dataSnapshot.getValue().toString();
@@ -68,7 +72,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        tempGet.addValueEventListener(new ValueEventListener() {
+        tempValue.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
                 String value = dataSnapshot.getValue().toString();
