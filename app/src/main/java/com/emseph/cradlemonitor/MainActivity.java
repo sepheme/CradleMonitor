@@ -3,6 +3,8 @@ package com.emseph.cradlemonitor;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import com.firebase.client.DataSnapshot;
@@ -13,6 +15,9 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
 public class MainActivity extends AppCompatActivity {
+
+    private ImageButton
+            btnMusic, btnFan, btnNet, btnCradle;
 
     private Firebase
             motionValue, soundValue, tempValue, netValue, motorValue, fanValue ;
@@ -44,6 +49,10 @@ public class MainActivity extends AppCompatActivity {
         motionRes = findViewById(R.id.motionVal);
         soundRes = findViewById(R.id.soundVal);
         tempRes = findViewById(R.id.tempVal);
+        btnCradle = findViewById(R.id.btnCradle);
+        btnFan = findViewById(R.id.btnFan);
+        btnNet = findViewById(R.id.btnNet);
+        btnMusic = findViewById(R.id.btnMusic);
 
 //        Event Listeners
         motionValue.addValueEventListener(new ValueEventListener() {
@@ -85,10 +94,133 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+//        Button Event Listeners
+
+        motorValue.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot) {
+                String value = dataSnapshot.getValue().toString();
+                System.out.println("Motor is now: " + value);
+                if (value.equals("off")){
+                    btnCradle.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
+                }
+                else if (value.equals("on")){
+                    btnCradle.setBackground(getDrawable(R.drawable.layout_circular_green_filled));
+                }
+            }
+
+            @Override
+            public void onCancelled(FirebaseError firebaseError) {
+
+            }
+        });
+
+        netValue.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot) {
+                String value = dataSnapshot.getValue().toString();
+                if (value.equals("off")){
+                    btnNet.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
+                }
+                else if (value.equals("on")){
+                    btnNet.setBackground(getDrawable(R.drawable.layout_circular_green_filled));
+                }
+            }
+
+            @Override
+            public void onCancelled(FirebaseError firebaseError) {
+
+            }
+        });
+
+        fanValue.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot) {
+                String value = dataSnapshot.getValue().toString();
+                if (value.equals("off")){
+                    btnFan.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
+                }
+                else if (value.equals("on")){
+                    btnFan.setBackground(getDrawable(R.drawable.layout_circular_green_filled));
+                }
+            }
+
+            @Override
+            public void onCancelled(FirebaseError firebaseError) {
+
+            }
+        });
 
 //        Action Listeners
 
+        btnCradle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                motorValue.addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(DataSnapshot dataSnapshot) {
+                        String value = dataSnapshot.getValue().toString();
+                        if (value.equals("off")){
+                            databaseReference.child("motor/crib").setValue("on");
+                        }
+                        else if (value.equals("on")){
+                            databaseReference.child("motor/crib").setValue("off");
+                        }
+                    }
 
+                    @Override
+                    public void onCancelled(FirebaseError firebaseError) {
+
+                    }
+                });
+            }
+        });
+
+        btnNet.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                netValue.addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(DataSnapshot dataSnapshot) {
+                        String value = dataSnapshot.getValue().toString();
+                        if (value.equals("off")){
+                            databaseReference.child("motor/net").setValue("on");
+                        }
+                        else if (value.equals("on")){
+                            databaseReference.child("motor/net").setValue("off");
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(FirebaseError firebaseError) {
+
+                    }
+                });
+            }
+        });
+
+        btnFan.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                fanValue.addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(DataSnapshot dataSnapshot) {
+                        String value = dataSnapshot.getValue().toString();
+                        if (value.equals("off")){
+                            databaseReference.child("motor/fan").setValue("on");
+                        }
+                        else if (value.equals("on")){
+                            databaseReference.child("motor/fan").setValue("off");
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(FirebaseError firebaseError) {
+
+                    }
+                });
+            }
+        });
 
     }
 }
