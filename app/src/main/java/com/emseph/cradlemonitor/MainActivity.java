@@ -100,7 +100,6 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
                 String value = dataSnapshot.getValue().toString();
-                System.out.println("Motor is now: " + value);
                 if (value.equals("off")){
                     btnCradle.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
                 }
