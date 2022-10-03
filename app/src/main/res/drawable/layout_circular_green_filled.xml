@@ -1,0 +1,14 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/colorEnableDevice"/>
+                    <stroke android:width="2px" android:color="@color/colorEnableDevice" />
+                    <corners android:radius="35dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+
+</selector>
