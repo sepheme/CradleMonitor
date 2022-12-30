@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CompoundButton;
 import android.widget.ImageButton;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -36,7 +37,8 @@ public class MainActivity extends AppCompatActivity {
 
 
     private TextView
-            motionRes, soundRes, tempRes;
+            motionRes, soundRes, tempRes,
+            musicStatusBufferTxt,musicVolumeBufferTxt;
 
     private String
             musicStatusListener, musicVolumeListener;
@@ -281,112 +283,10 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View view) {
 //                MP3Dialog mp3Dialog = new MP3Dialog();
 //                mp3Dialog.show(getSupportFragmentManager(),"settings");
-                showDialog();
+//                showDialog();
+                Intent intent = new Intent(getBaseContext(),MP3Activity.class);
+                startActivity(intent);
             }
         });
     }
-    public void openMP3Settings(){
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("MP3 Settings");
-    }
-
-    public void openMusicDialog(){
-        MP3Dialog mp3Dialog = new MP3Dialog();
-        mp3Dialog.show(getSupportFragmentManager(), "MP3 Settings");
-    }
-    public void showDialog(){
-        final AlertDialog.Builder dialog = new AlertDialog.Builder(this);
-        dialog.setTitle("MP3 Settings");
-        dialog.setMessage("Change MP3 Player Settings");
-        LayoutInflater inflater = LayoutInflater.from(this);
-        View mp3settingsView = inflater.inflate(R.layout.activity_mp3_dialog,null);
-        TextView musicStatus = (TextView)mp3settingsView.findViewById(R.id.actMP3StatVal);
-        TextView musicVolume = (TextView)mp3settingsView.findViewById(R.id.actMP3VolVal);
-        Switch musicSwitch = (Switch)mp3settingsView.findViewById(R.id.mp3Switch);
-        Boolean musicSwitchState = musicSwitch.isChecked();
-        System.out.println("Switch State: "+musicSwitchState);
-        System.out.println("DB read val:"+musicStatusListener);
-        if (musicStatusListener == "on"){
-            musicSwitch.setChecked(true);
-            System.out.println("Switch State: "+musicSwitchState);
-        }
-        else{
-            musicSwitch.setChecked(false);
-            System.out.println("Switch State: "+musicSwitchState);
-        }
-
-        dialog.setView(mp3settingsView);
-        musicStatus.setText(musicStatusListener);
-        musicVolume.setText(musicVolumeListener);
-        dialog.setPositiveButton("OK", new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialogInterface, int i) {
-                FirebaseDatabase database = FirebaseDatabase.getInstance();
-                DatabaseReference myRef = database.getReference();
-                myRef.addValueEventListener(new com.google.firebase.database.ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull com.google.firebase.database.DataSnapshot snapshot) {
-                        Object value = snapshot.getValue();
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        Toast.makeText(MainActivity.this,"Failed to read value.",Toast.LENGTH_SHORT).show();
-                    }
-                });
-                myRef.child("music").child(musicStatus.getText().toString()).child("status").setValue(musicStatus.getText().toString());
-                myRef.child("music").child(musicStatus.getText().toString()).child("volume").setValue(musicStatus.getText().toString());
-                Toast.makeText(MainActivity.this,"Settings applied.",Toast.LENGTH_SHORT).show();
-            }
-        });
-        dialog.setNegativeButton("CANCEL", new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialogInterface, int i) {
-                dialogInterface.dismiss();
-            }
-        });
-        dialog.show();
-    }
-
-//    public void openMP3Dialog(){
-//        AlertDialog.Builder alert = new AlertDialog.Builder(MainActivity.this);
-//        alert.setTitle("MP3 Settings");
-//        View dialogView = getLayoutInflater().inflate(R.layout.activity_mp3_dialog,null);
-//        Button btn_dialog_OK = (Button)dialogView.findViewById(R.id.actMP3BtnOK);
-//        Button btn_dialog_Cancel = (Button)dialogView.findViewById(R.id.actMP3BtnCancel);
-//
-//        TextView musicStatus = (TextView)dialogView.findViewById(R.id.actMP3StatVal);
-//        TextView musicVolume = (TextView)dialogView.findViewById(R.id.actMP3VolVal);
-//
-//        alert.setView(dialogView);
-//
-//        final AlertDialog mp3Dialog = alert.create();
-//        mp3Dialog.setCanceledOnTouchOutside(false);
-//
-//        btn_dialog_OK.setOnClickListener(new View.OnClickListener() {
-//            @Override
-//            public void onClick(View view) {
-//                musicStatusValue.addListenerForSingleValueEvent(new ValueEventListener() {
-//                    @Override
-//                    public void onDataChange(DataSnapshot dataSnapshot) {
-//                        String value = dataSnapshot.getValue().toString();
-//                        databaseReference.child("music/status").setValue(musicStatus);
-//                        databaseReference.child("music/volume").setValue(musicVolume);
-//                    }
-//
-//                    @Override
-//                    public void onCancelled(FirebaseError firebaseError) {
-//
-//                    }
-//                });
-//            }
-//        });
-//
-//        btn_dialog_Cancel.setOnClickListener(new View.OnClickListener() {
-//            @Override
-//            public void onClick(View view) {
-//                mp3Dialog.dismiss();
-//            }
-//        });
-//    }
 }

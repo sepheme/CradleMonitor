@@ -1,9 +1,8 @@
 package com.emseph.cradlemonitor;
-import android.content.Intent;
 import android.os.Bundle;
-import android.os.PersistableBundle;
-import android.view.View;
 import android.widget.Button;
+import android.widget.CompoundButton;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -21,6 +20,9 @@ public class MP3Activity extends AppCompatActivity {
     private TextView
             mp3StatRes,mp3VolRes;
 
+    private Switch
+            mp3Switch;
+
     private Button
             btnOk,btnCancel;
 
@@ -29,10 +31,10 @@ public class MP3Activity extends AppCompatActivity {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_mp3_dialog);
+        setContentView(R.layout.activity_mp3_settings);
 
-        mp3Stat = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/mp3-player/status");
-        mp3Vol = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/mp3-player/volume");
+        mp3Stat = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/music");
+        mp3Vol = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/music/volume");
 
         mp3StatRes = findViewById(R.id.actMP3StatVal);
         mp3VolRes = findViewById(R.id.actMP3VolVal);
@@ -41,7 +43,7 @@ public class MP3Activity extends AppCompatActivity {
         mp3Stat.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
-                String value = dataSnapshot.getValue().toString();
+                String value = dataSnapshot.child("/status").getValue().toString();
                 mp3StatRes.setText(value);
             }
 
@@ -50,10 +52,12 @@ public class MP3Activity extends AppCompatActivity {
 
             }
         });
-        mp3Vol.addValueEventListener(new ValueEventListener() {
+        mp3Stat.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
-                String value = dataSnapshot.getValue().toString();
+//                String value = dataSnapshot.getValue().toString();
+//                mp3VolRes.setText(value);
+                String value = dataSnapshot.child("/volume").getValue().toString();
                 mp3VolRes.setText(value);
             }
 
@@ -64,35 +68,48 @@ public class MP3Activity extends AppCompatActivity {
         });
 
 //        Action Listeners
-        btnOk.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                mp3Stat.addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(DataSnapshot dataSnapshot) {
-                        String value = dataSnapshot.getValue().toString();
-                        if (value.equals("off")){
-                            databaseReference.child("motor/net").setValue("on");
-                        }
-                        else if (value.equals("on")){
-                            databaseReference.child("motor/net").setValue("off");
-                        }
-                    }
 
-                    @Override
-                    public void onCancelled(FirebaseError firebaseError) {
+//        mp3Switch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+//            @Override
+//            public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
+//                if(mp3Switch.isChecked()){
+//                    System.out.println("Gamer");
+//                }
+//                else{
+//                    System.out.println("Di ka gamer");
+//                }
+//            }
+//        });
 
-                    }
-                });
-            }
-        });
-
-        btnCancel.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(getBaseContext(),MainActivity.class);
-                startActivity(intent);
-            }
-        });
+//        btnOk.setOnClickListener(new View.OnClickListener() {
+//            @Override
+//            public void onClick(View view) {
+//                mp3Stat.addListenerForSingleValueEvent(new ValueEventListener() {
+//                    @Override
+//                    public void onDataChange(DataSnapshot dataSnapshot) {
+//                        String value = dataSnapshot.getValue().toString();
+//                        if (value.equals("off")){
+//                            databaseReference.child("motor/net").setValue("on");
+//                        }
+//                        else if (value.equals("on")){
+//                            databaseReference.child("motor/net").setValue("off");
+//                        }
+//                    }
+//
+//                    @Override
+//                    public void onCancelled(FirebaseError firebaseError) {
+//
+//                    }
+//                });
+//            }
+//        });
+//
+//        btnCancel.setOnClickListener(new View.OnClickListener() {
+//            @Override
+//            public void onClick(View view) {
+//                Intent intent = new Intent(getBaseContext(),MainActivity.class);
+//                startActivity(intent);
+//            }
+//        });
     }
 }
