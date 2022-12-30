@@ -1,4 +1,5 @@
 package com.emseph.cradlemonitor;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.PersistableBundle;
 import android.view.View;
@@ -35,8 +36,6 @@ public class MP3Activity extends AppCompatActivity {
 
         mp3StatRes = findViewById(R.id.actMP3StatVal);
         mp3VolRes = findViewById(R.id.actMP3VolVal);
-        btnOk = findViewById(R.id.actMP3BtnOK);
-        btnCancel = findViewById(R.id.actMP3BtnCancel);
 
 //        Event Listeners
         mp3Stat.addValueEventListener(new ValueEventListener() {
@@ -73,10 +72,10 @@ public class MP3Activity extends AppCompatActivity {
                     public void onDataChange(DataSnapshot dataSnapshot) {
                         String value = dataSnapshot.getValue().toString();
                         if (value.equals("off")){
-                            databaseReference.child("mp3-player/status").setValue("on");
+                            databaseReference.child("motor/net").setValue("on");
                         }
                         else if (value.equals("on")){
-                            databaseReference.child("mp3-player/status").setValue("off");
+                            databaseReference.child("motor/net").setValue("off");
                         }
                     }
 
@@ -91,7 +90,8 @@ public class MP3Activity extends AppCompatActivity {
         btnCancel.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                mp3VolRes.setText("0");
+                Intent intent = new Intent(getBaseContext(),MainActivity.class);
+                startActivity(intent);
             }
         });
     }
