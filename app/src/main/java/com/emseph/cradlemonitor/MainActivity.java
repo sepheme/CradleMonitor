@@ -1,5 +1,6 @@
 package com.emseph.cradlemonitor;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.os.Bundle;
@@ -20,7 +21,7 @@ public class MainActivity extends AppCompatActivity {
             btnMusic, btnFan, btnNet, btnCradle;
 
     private Firebase
-            motionValue, soundValue, tempValue, netValue, motorValue, fanValue ;
+            motionValue, soundValue, tempValue, netValue, motorValue, fanValue;
 
     private DatabaseReference
             databaseReference;
@@ -218,6 +219,13 @@ public class MainActivity extends AppCompatActivity {
 
                     }
                 });
+            }
+        });
+
+        btnMusic.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                setContentView(R.layout.activity_mp3_dialog);
             }
         });
 
