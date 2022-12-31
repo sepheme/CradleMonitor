@@ -1,13 +1,17 @@
 package com.emseph.cradlemonitor;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CompoundButton;
+import android.widget.ImageButton;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.firebase.client.DataSnapshot;
@@ -26,19 +30,21 @@ public class MP3Activity extends AppCompatActivity {
     private TextView
             mp3StatRes,mp3VolRes;
 
-    private Switch
+    private ImageButton
             mp3Switch;
 
     private Button
-            btnOk,btnCancel;
+            btnOk,btnCancel, btnInc, btnDec;
 
     private String bufferStatus, bufferVolume;
+
+    private int bufferVolumeInt;
 
     private int counter = 0;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
-
+        bufferVolumeInt = 0;
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_mp3_settings);
 
@@ -50,9 +56,13 @@ public class MP3Activity extends AppCompatActivity {
 
         mp3StatRes = findViewById(R.id.actMP3StatVal);
         mp3VolRes = findViewById(R.id.actMP3VolVal);
+
         mp3Switch = findViewById(R.id.mp3Switch);
         btnCancel = findViewById(R.id.btnCancel);
         btnOk = findViewById(R.id.btnOK);
+
+        btnInc = findViewById(R.id.volInc);
+        btnDec = findViewById(R.id.volDec);
 
 
 //        Event Listeners
@@ -62,10 +72,12 @@ public class MP3Activity extends AppCompatActivity {
                 String value = dataSnapshot.child("/status").getValue().toString();
                 mp3StatRes.setText(value);
                 if(value.equals("on")){
-                    mp3Switch.setChecked(true);
+                    mp3Switch.setBackground(getDrawable(R.drawable.layout_circular_green_filled));
+                    bufferStatus = "on";
                 }
                 else{
-                    mp3Switch.setChecked(false);
+                    mp3Switch.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
+                    bufferStatus = "off";
                 }
             }
 
@@ -81,6 +93,9 @@ public class MP3Activity extends AppCompatActivity {
 //                mp3VolRes.setText(value);
                 String value = dataSnapshot.child("/volume").getValue().toString();
                 mp3VolRes.setText(value);
+                bufferVolume = value;
+                bufferVolumeInt = Integer.valueOf(bufferVolume);
+                System.out.println("Current Volume: "+bufferVolumeInt);
             }
 
             @Override
@@ -88,24 +103,51 @@ public class MP3Activity extends AppCompatActivity {
 
             }
         });
-
 //        Action Listeners
+//        mp3Switch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+//            @Override
+//            public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
+//                btnOk.setEnabled(true);
+//                if(mp3Switch.isChecked()){
+//                    mp3StatRes.setText("on");
+//                    bufferStatus = "on";
+//                }
+//                else{
+//                    mp3StatRes.setText("off");
+//                    bufferStatus = "off";
+//                }
+//            }
+//        });
 
-        while (counter <= 0){
-            btnOk.setEnabled(false);
-        }
-
-        mp3Switch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        mp3Switch.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
-                counter++;
-                btnOk.setEnabled(true);
-                System.out.println(counter);
-                if(mp3Switch.isChecked()){
-                    bufferStatus = "on";
+            public void onClick(View view) {
+//                netValue.addListenerForSingleValueEvent(new ValueEventListener() {
+//                    @Override
+//                    public void onDataChange(DataSnapshot dataSnapshot) {
+//                        String value = dataSnapshot.getValue().toString();
+//                        if (value.equals("off")){
+//                            databaseReference.child("motor/net").setValue("on");
+//                        }
+//                        else if (value.equals("on")){
+//                            databaseReference.child("motor/net").setValue("off");
+//                        }
+//                    }
+//
+//                    @Override
+//                    public void onCancelled(FirebaseError firebaseError) {
+//
+//                    }
+//                });
+                if(bufferStatus=="on"){
+                    mp3StatRes.setText("off");
+                    bufferStatus="off";
+                    mp3Switch.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
                 }
                 else{
-                    bufferStatus = "off";
+                    mp3StatRes.setText("on");
+                    bufferStatus="on";
+                    mp3Switch.setBackground(getDrawable(R.drawable.layout_circular_green_filled));
                 }
             }
         });
@@ -113,35 +155,91 @@ public class MP3Activity extends AppCompatActivity {
         btnOk.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+//                System.out.println(bufferStatus);
+//                mp3Stat.addListenerForSingleValueEvent(new ValueEventListener() {
+//                    @Override
+//                    public void onDataChange(DataSnapshot dataSnapshot) {
+//                        databaseReference.child("/music/status").setValue(bufferStatus);
+//                        databaseReference.child("/music/volume").setValue(bufferVolume);
+//                    }
+//                    @Override
+//                    public void onCancelled(FirebaseError firebaseError) {
+//                    }
+//                });
+//                openMenu();
+                dialogConfirm();
+            }
+        });
+//
+        btnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+//                Intent intent = new Intent(getBaseContext(),MainActivity.class);
+//                startActivity(intent);
+                openMenu();
+            }
+        });
+        btnInc.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                bufferVolumeInt++;
+                bufferVolume = String.valueOf(bufferVolumeInt);
+                mp3VolRes.setText(bufferVolume);
+                if(bufferVolumeInt>=31){
+                    Toast.makeText(MP3Activity.this, "Maximum Volume Reached!", Toast.LENGTH_SHORT).show();
+                    bufferVolumeInt = 30;
+                    bufferVolume = String.valueOf(bufferVolumeInt);
+                    mp3VolRes.setText(bufferVolume);
+                }
+            }
+        });
+        btnDec.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                    bufferVolumeInt--;
+                    bufferVolume = String.valueOf(bufferVolumeInt);
+                    mp3VolRes.setText(bufferVolume);
+                    if(bufferVolumeInt<=0){
+                        Toast.makeText(MP3Activity.this, "Minimum Volume Reached!", Toast.LENGTH_SHORT).show();
+                        bufferVolumeInt = 1;
+                        bufferVolume = String.valueOf(bufferVolumeInt);
+                        mp3VolRes.setText(bufferVolume);
+                    }
+            }
+        });
+    }
+    public void dialogConfirm(){
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this);
+        dialog.setTitle("Confirm Settings");
+        dialog.setMessage("Are you sure of this setting?");
+        dialog.setPositiveButton("yes", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialogInterface, int i) {
+                System.out.println("User picked yes");
                 System.out.println(bufferStatus);
                 mp3Stat.addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(DataSnapshot dataSnapshot) {
-                        String valueStatus = dataSnapshot.child("/status").getValue().toString();
-                        String valueVolume = dataSnapshot.child("/volume").getValue().toString();
                         databaseReference.child("/music/status").setValue(bufferStatus);
-//                        if (value.equals("off")){
-//                            databaseReference.child("motor/net").setValue("on");
-//                        }
-//                        else if (value.equals("on")){
-//                            databaseReference.child("motor/net").setValue("off");
-//                        }
+                        databaseReference.child("/music/volume").setValue(bufferVolume);
                     }
-
                     @Override
                     public void onCancelled(FirebaseError firebaseError) {
-
                     }
                 });
+                openMenu();
             }
         });
-
-        btnCancel.setOnClickListener(new View.OnClickListener() {
+        dialog.setNegativeButton("no", new DialogInterface.OnClickListener() {
             @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(getBaseContext(),MainActivity.class);
-                startActivity(intent);
+            public void onClick(DialogInterface dialogInterface, int i) {
+                System.out.println("User picked no");
             }
         });
+        dialog.show();
+    }
+    public void openMenu(){
+        Intent intent = new Intent(getBaseContext(),MainActivity.class);
+        startActivity(intent);
     }
 }

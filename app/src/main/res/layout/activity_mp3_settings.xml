@@ -39,11 +39,12 @@
                 android:layout_weight=".5"
                 android:text="off" />
 
-            <Switch
+            <ImageButton
                 android:id="@+id/mp3Switch"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight=".5" />
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/layout_circular_red_filled"
+                android:src="@drawable/ic_power"/>
         </LinearLayout>
 
         <LinearLayout
@@ -65,10 +66,12 @@
                 />
 
             <Button
+                android:id="@+id/volInc"
                 android:layout_width="45dp"
                 android:layout_height="45dp"
                 android:text="+"></Button>
             <Button
+                android:id="@+id/volDec"
                 android:layout_width="45dp"
                 android:layout_height="45dp"
                 android:text="-"></Button>
