@@ -12,6 +12,18 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         app:layout_constraintGuide_percent=".49"/>
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/glHorizontal1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent=".66"/>
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/glHorizontal2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent=".83"/>
     <com.github.niqdev.mjpeg.MjpegSurfaceView
         android:id="@+id/videoView"
         android:layout_width="match_parent"
@@ -26,164 +38,195 @@
         app:type="stream_default" />
 
     <LinearLayout
-        android:id="@+id/controlPanel"
+        android:id="@+id/panelControl"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:orientation="vertical"
+        app:layout_constraintTop_toBottomOf="@id/glHorizontal"
+        app:layout_constraintBottom_toTopOf="@id/glHorizontal1"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/videoView"
-        android:gravity="center"
-        android:layout_marginTop="10dp">
-
+        app:layout_constraintEnd_toEndOf="parent"
+        android:weightSum="3"
+        android:layout_marginStart="50px"
+        android:layout_marginEnd="50px">
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageButton
-                android:id="@+id/btnMusic"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="@drawable/layout_circular_red_filled"
-                android:src="@drawable/ic_music" />
-            <TextView
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:weightSum="2">
+            <LinearLayout
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Music" />
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+                    <TextView
+                        android:id="@+id/menuMotion"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Motion: "
+                        android:textStyle="bold"/>
+                    <TextView
+                        android:id="@+id/menuMotionValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Detected"
+                        android:textStyle="bold"
+                        android:textColor="@color/red"
+                        android:visibility="invisible"/>
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+                    <TextView
+                        android:id="@+id/menuSound"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Sound: "
+                        android:textStyle="bold"/>
+                    <TextView
+                        android:id="@+id/menuSoundValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Detected"
+                        android:textStyle="bold"
+                        android:textColor="@color/red"
+                        android:visibility="invisible"/>
+                </LinearLayout>
+
+
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="40px"
+                android:layout_marginEnd="40px"
+                android:layout_marginTop="30px"
+                android:layout_marginBottom="30px"
+                android:orientation="horizontal"
+                android:weightSum="2">
+                <TextView
+                    android:id="@+id/menuTemp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Temperature:"
+                    android:textStyle="bold"
+                    android:layout_weight="1"/>
+                <TextView
+                    android:id="@+id/menuTempVal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="30°C | 86 °F | 303 K"
+                    android:textStyle="bold"
+                    android:layout_weight="1"/>
+
+            </LinearLayout>
+
         </LinearLayout>
+
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="45dp"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:layout_weight="1">
 
-            <ImageButton
-                android:id="@+id/btnFan"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="@drawable/layout_circular_red_filled"
-                android:src="@drawable/ic_fan" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Fan" />
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="45dp"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageButton
-                android:id="@+id/btnNet"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="@drawable/layout_circular_red_filled"
-                android:src="@drawable/ic_net" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Net" />
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="45dp"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageButton
-                android:id="@+id/btnCradle"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="@drawable/layout_circular_red_filled"
-                android:src="@drawable/ic_cradle" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Cradle" />
         </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/controlPanel2"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="vertical"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toBottomOf="@id/glHorizontal1"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/controlPanel"
-        app:layout_constraintVertical_bias="0.155">
-
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/glHorizontal2"
+        android:paddingStart="10sp"
+        android:paddingEnd="10sp"
+        android:gravity="center"
+        android:weightSum="4">
         <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="horizontal">
-
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:layout_weight="1">
+            <ImageButton
+                android:id="@+id/btnMusic"
+                android:layout_width="60sp"
+                android:layout_height="60sp"
+                android:background="@drawable/layout_circular_red_filled"
+                android:src="@drawable/ic_music"
+                android:layout_gravity="center"/>
             <TextView
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="Motion Value:" />
-
-            <TextView
-                android:id="@+id/motionVal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="" />
+                android:layout_height="match_parent"
+                android:text="Music"
+                android:layout_gravity="center"/>
         </LinearLayout>
-
         <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:layout_weight="1">
+            <ImageButton
+                android:id="@+id/btnFan"
+                android:layout_width="60sp"
+                android:layout_height="60sp"
+                android:background="@drawable/layout_circular_red_filled"
+                android:src="@drawable/ic_fan"
+                android:layout_gravity="center"/>
             <TextView
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="Sound Value:" />
-
-            <TextView
-                android:id="@+id/soundVal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="" />
+                android:layout_height="match_parent"
+                android:text="Fan"
+                android:layout_gravity="center"/>
         </LinearLayout>
-
         <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:layout_weight="1">
+            <ImageButton
+                android:id="@+id/btnNet"
+                android:layout_width="60sp"
+                android:layout_height="60sp"
+                android:background="@drawable/layout_circular_red_filled"
+                android:src="@drawable/ic_net"
+                android:layout_gravity="center"/>
             <TextView
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="Temperature Value:" />
-
-            <TextView
-                android:id="@+id/tempVal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="" />
+                android:layout_height="match_parent"
+                android:text="Net"
+                android:layout_gravity="center"/>
         </LinearLayout>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:layout_weight="1">
+            <ImageButton
+                android:id="@+id/btnCradle"
+                android:layout_width="60sp"
+                android:layout_height="60sp"
+                android:background="@drawable/layout_circular_red_filled"
+                android:src="@drawable/ic_cradle"
+                android:layout_gravity="center"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:text="Cradle"
+                android:layout_gravity="center"/>
+        </LinearLayout>
+
+
     </LinearLayout>
+
+
+
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

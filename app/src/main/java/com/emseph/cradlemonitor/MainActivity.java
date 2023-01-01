@@ -67,9 +67,9 @@ public class MainActivity extends AppCompatActivity {
         musicVolumeValue = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/music/volume");
 
 //        View Components
-        motionRes = findViewById(R.id.motionVal);
-        soundRes = findViewById(R.id.soundVal);
-        tempRes = findViewById(R.id.tempVal);
+        motionRes = findViewById(R.id.menuMotionValue);
+        soundRes = findViewById(R.id.menuSoundValue);
+        tempRes = findViewById(R.id.menuTempVal);
         btnCradle = findViewById(R.id.btnCradle);
         btnFan = findViewById(R.id.btnFan);
         btnNet = findViewById(R.id.btnNet);
@@ -80,7 +80,10 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
                 String value = dataSnapshot.getValue().toString();
-                motionRes.setText(value);
+                if(!value.equals("0")){
+                    motionRes.setVisibility(View.VISIBLE);
+                    motionRes.setText(value);
+                }
             }
 
             @Override
@@ -93,7 +96,10 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
                 String value = dataSnapshot.getValue().toString();
-                soundRes.setText(value);
+                if(!value.equals("0")){
+                    soundRes.setVisibility(View.VISIBLE);
+                    soundRes.setText(value);
+                }
             }
 
             @Override
@@ -106,7 +112,9 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
                 String value = dataSnapshot.getValue().toString();
-                tempRes.setText(value);
+                Long valueF = tempConvertF((long)dataSnapshot.getValue());
+                Long valueK = tempConvertK((long)dataSnapshot.getValue());
+                tempRes.setText(value+"°C | " +valueF+"°F | "+valueK+"K");
             }
 
             @Override
@@ -289,4 +297,15 @@ public class MainActivity extends AppCompatActivity {
             }
         });
     }
+    private long tempConvertF(long a){
+        long result;
+        result = (((a/5)*9)+32);
+        return result;
+    }
+    private long tempConvertK(long a){
+        long param = 273;
+        long result = a + param;
+        return result;
+    }
+
 }

@@ -96,6 +96,12 @@ public class MP3Activity extends AppCompatActivity {
                 bufferVolume = value;
                 bufferVolumeInt = Integer.valueOf(bufferVolume);
                 System.out.println("Current Volume: "+bufferVolumeInt);
+                if(bufferVolumeInt==30){
+                    btnInc.setEnabled(false);
+                }
+                if(bufferVolumeInt==0){
+                    btnDec.setEnabled(false);
+                }
             }
 
             @Override
@@ -185,8 +191,10 @@ public class MP3Activity extends AppCompatActivity {
                 bufferVolumeInt++;
                 bufferVolume = String.valueOf(bufferVolumeInt);
                 mp3VolRes.setText(bufferVolume);
-                if(bufferVolumeInt>=31){
+                btnDec.setEnabled(true);
+                if(bufferVolumeInt==30){
                     Toast.makeText(MP3Activity.this, "Maximum Volume Reached!", Toast.LENGTH_SHORT).show();
+                    btnInc.setEnabled(false);
                     bufferVolumeInt = 30;
                     bufferVolume = String.valueOf(bufferVolumeInt);
                     mp3VolRes.setText(bufferVolume);
@@ -199,9 +207,11 @@ public class MP3Activity extends AppCompatActivity {
                     bufferVolumeInt--;
                     bufferVolume = String.valueOf(bufferVolumeInt);
                     mp3VolRes.setText(bufferVolume);
-                    if(bufferVolumeInt<=0){
+                    btnInc.setEnabled(true);
+                    if(bufferVolumeInt==0){
                         Toast.makeText(MP3Activity.this, "Minimum Volume Reached!", Toast.LENGTH_SHORT).show();
-                        bufferVolumeInt = 1;
+                        btnDec.setEnabled(false);
+                        bufferVolumeInt = 0;
                         bufferVolume = String.valueOf(bufferVolumeInt);
                         mp3VolRes.setText(bufferVolume);
                     }
