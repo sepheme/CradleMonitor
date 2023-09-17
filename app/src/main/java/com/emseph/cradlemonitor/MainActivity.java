@@ -434,7 +434,6 @@ public class MainActivity extends AppCompatActivity {
                 fanValue.addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(DataSnapshot dataSnapshot) {
-//                        String value = dataSnapshot.getValue().toString();
                         String value = "" + bufferFan;
                         if (value.equals("0")) {
                             databaseReference.child("motor/fan").setValue("1");
@@ -453,15 +452,32 @@ public class MainActivity extends AppCompatActivity {
         btnToy.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                btnToy.setEnabled(false);
                 new CountDownTimer(3000, 10) { //Set Timer for 3 seconds
                     public void onTick(long millisUntilFinished) {
                     }
 
                     @Override
                     public void onFinish() {
-                        btnNet.setEnabled(true);
+                        btnToy.setEnabled(true);
                     }
                 }.start();
+                toyValue.addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(DataSnapshot dataSnapshot) {
+                        String value = "" + bufferToy;
+                        if (value.equals("0")) {
+                            databaseReference.child("motor/toy").setValue("1");
+                        } else if (value.equals("1")) {
+                            databaseReference.child("motor/toy").setValue("0");
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(FirebaseError firebaseError) {
+
+                    }
+                });
             }
         });
 
