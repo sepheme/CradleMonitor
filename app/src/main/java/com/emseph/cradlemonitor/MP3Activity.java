@@ -71,13 +71,13 @@ public class MP3Activity extends AppCompatActivity {
             public void onDataChange(DataSnapshot dataSnapshot) {
                 String value = dataSnapshot.child("/status").getValue().toString();
                 mp3StatRes.setText(value);
-                if(value.equals("on")){
+                if(value.equals("1")){
                     mp3Switch.setBackground(getDrawable(R.drawable.layout_circular_green_filled));
-                    bufferStatus = "on";
+                    bufferStatus = "1";
                 }
                 else{
                     mp3Switch.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
-                    bufferStatus = "off";
+                    bufferStatus = "0";
                 }
             }
 
@@ -115,12 +115,12 @@ public class MP3Activity extends AppCompatActivity {
 //            public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
 //                btnOk.setEnabled(true);
 //                if(mp3Switch.isChecked()){
-//                    mp3StatRes.setText("on");
-//                    bufferStatus = "on";
+//                    mp3StatRes.setText("1");
+//                    bufferStatus = "1";
 //                }
 //                else{
-//                    mp3StatRes.setText("off");
-//                    bufferStatus = "off";
+//                    mp3StatRes.setText("0");
+//                    bufferStatus = "0";
 //                }
 //            }
 //        });
@@ -132,11 +132,11 @@ public class MP3Activity extends AppCompatActivity {
 //                    @Override
 //                    public void onDataChange(DataSnapshot dataSnapshot) {
 //                        String value = dataSnapshot.getValue().toString();
-//                        if (value.equals("off")){
-//                            databaseReference.child("motor/net").setValue("on");
+//                        if (value.equals("0")){
+//                            databaseReference.child("motor/net").setValue("1");
 //                        }
-//                        else if (value.equals("on")){
-//                            databaseReference.child("motor/net").setValue("off");
+//                        else if (value.equals("1")){
+//                            databaseReference.child("motor/net").setValue("0");
 //                        }
 //                    }
 //
@@ -145,14 +145,14 @@ public class MP3Activity extends AppCompatActivity {
 //
 //                    }
 //                });
-                if(bufferStatus=="on"){
-                    mp3StatRes.setText("off");
-                    bufferStatus="off";
+                if(bufferStatus=="1"){
+                    mp3StatRes.setText("0");
+                    bufferStatus="0";
                     mp3Switch.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
                 }
                 else{
-                    mp3StatRes.setText("on");
-                    bufferStatus="on";
+                    mp3StatRes.setText("1");
+                    bufferStatus="1";
                     mp3Switch.setBackground(getDrawable(R.drawable.layout_circular_green_filled));
                 }
             }

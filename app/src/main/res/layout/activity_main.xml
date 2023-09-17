@@ -11,19 +11,25 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        app:layout_constraintGuide_percent=".49"/>
+        app:layout_constraintGuide_percent=".5"/>
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/glHorizontal1"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        app:layout_constraintGuide_percent=".66"/>
+        app:layout_constraintGuide_percent=".6"/>
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/glHorizontal2"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        app:layout_constraintGuide_percent=".83"/>
+        app:layout_constraintGuide_percent=".75"/>
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/glHorizontal3"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent=".9"/>
     <com.github.niqdev.mjpeg.MjpegSurfaceView
         android:id="@+id/videoView"
         android:layout_width="match_parent"
@@ -46,9 +52,9 @@
         app:layout_constraintBottom_toTopOf="@id/glHorizontal1"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:weightSum="3"
-        android:layout_marginStart="50px"
-        android:layout_marginEnd="50px">
+        android:weightSum="2"
+        android:paddingStart="10sp"
+        android:paddingEnd="10sp">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -68,15 +74,16 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Motion: "
+                        android:textSize="13sp"
                         android:textStyle="bold"/>
                     <TextView
                         android:id="@+id/menuMotionValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Detected"
+                        android:textSize="13sp"
                         android:textStyle="bold"
-                        android:textColor="@color/red"
-                        android:visibility="invisible"/>
+                        android:textColor="@color/red"/>
                 </LinearLayout>
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -86,15 +93,16 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Sound: "
+                        android:textSize="13sp"
                         android:textStyle="bold"/>
                     <TextView
                         android:id="@+id/menuSoundValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Detected"
+                        android:textSize="13sp"
                         android:textStyle="bold"
-                        android:textColor="@color/red"
-                        android:visibility="invisible"/>
+                        android:textColor="@color/red"/>
                 </LinearLayout>
 
 
@@ -103,11 +111,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:layout_marginStart="40px"
-                android:layout_marginEnd="40px"
-                android:layout_marginTop="30px"
-                android:layout_marginBottom="30px"
-                android:orientation="horizontal"
+                android:orientation="vertical"
                 android:weightSum="2">
                 <TextView
                     android:id="@+id/menuTemp"
@@ -115,6 +119,7 @@
                     android:layout_height="wrap_content"
                     android:text="Temperature:"
                     android:textStyle="bold"
+                    android:textSize="13sp"
                     android:layout_weight="1"/>
                 <TextView
                     android:id="@+id/menuTempVal"
@@ -122,6 +127,7 @@
                     android:layout_height="wrap_content"
                     android:text="30°C | 86 °F | 303 K"
                     android:textStyle="bold"
+                    android:textSize="13sp"
                     android:layout_weight="1"/>
 
             </LinearLayout>
@@ -135,7 +141,6 @@
 
         </LinearLayout>
     </LinearLayout>
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -149,24 +154,7 @@
         android:paddingEnd="10sp"
         android:gravity="center"
         android:weightSum="4">
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:layout_weight="1">
-            <ImageButton
-                android:id="@+id/btnMusic"
-                android:layout_width="60sp"
-                android:layout_height="60sp"
-                android:background="@drawable/layout_circular_red_filled"
-                android:src="@drawable/ic_music"
-                android:layout_gravity="center"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:text="Music"
-                android:layout_gravity="center"/>
-        </LinearLayout>
+
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
@@ -209,6 +197,24 @@
             android:orientation="vertical"
             android:layout_weight="1">
             <ImageButton
+                android:id="@+id/btnToy"
+                android:layout_width="60sp"
+                android:layout_height="60sp"
+                android:background="@drawable/layout_circular_red_filled"
+                android:src="@drawable/ic_toy"
+                android:layout_gravity="center"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:text="Toy"
+                android:layout_gravity="center"/>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:layout_weight="1">
+            <ImageButton
                 android:id="@+id/btnCradle"
                 android:layout_width="60sp"
                 android:layout_height="60sp"
@@ -222,6 +228,111 @@
                 android:layout_gravity="center"/>
         </LinearLayout>
 
+
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        app:layout_constraintTop_toBottomOf="@id/glHorizontal2"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/glHorizontal3"
+        android:paddingStart="10sp"
+        android:paddingEnd="10sp"
+        android:gravity="center"
+        android:weightSum="2">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="MP3 Panel"
+
+                />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:weightSum="4">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:layout_weight="1">
+                <ImageButton
+                    android:id="@+id/btnPrevious"
+                    android:layout_width="60sp"
+                    android:layout_height="60sp"
+                    android:src="@drawable/ic_mp3_prev"
+                    android:background="@drawable/layout_circular_cyan_filled"
+                    android:layout_gravity="center"
+                    />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Previous"/>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:layout_weight="1">
+
+                <ImageButton
+                    android:id="@+id/btnPlay"
+                    android:layout_width="60sp"
+                    android:layout_height="60sp"
+                    android:background="@drawable/layout_circular_cyan_filled"
+                    android:src="@drawable/ic_mp3_play"
+                    android:layout_gravity="center"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:text="Play"
+                    android:layout_gravity="center"/>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:layout_weight="1">
+                <ImageButton
+                    android:id="@+id/btnNext"
+                    android:layout_width="60sp"
+                    android:layout_height="60sp"
+                    android:background="@drawable/layout_circular_cyan_filled"
+                    android:src="@drawable/ic_mp3_next"
+                    android:layout_gravity="center"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Next"/>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:layout_weight="1">
+                <ImageButton
+                    android:id="@+id/btnLoopPlay"
+                    android:layout_width="60sp"
+                    android:layout_height="60sp"
+                    android:background="@drawable/layout_circular_cyan_filled"
+                    android:src="@drawable/ic_mp3_loop"
+                    android:layout_gravity="center"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Loop Play"/>
+            </LinearLayout>
+        </LinearLayout>
 
     </LinearLayout>
 
