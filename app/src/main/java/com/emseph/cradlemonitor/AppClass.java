@@ -51,7 +51,7 @@ public class AppClass extends Application {
             channelFG.setGroup(CG_FG_ID);
             channel1.setGroup(CG_N_ID);
             channel1.setDescription("This channel is for the sensor and other devices");
-            channelFG.setDescription("This is foreground channel");
+            channelFG.setDescription("This is the foreground channel");
             channelFG.enableVibration(true);
             channel1.enableVibration(true);
             channels.add(channel1);

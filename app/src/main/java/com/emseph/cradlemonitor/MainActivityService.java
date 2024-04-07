@@ -40,6 +40,7 @@ public class MainActivityService extends Service {
 
     @Override
     public void onDestroy() {
+//        runningNotif();
         super.onDestroy();
     }
 
@@ -49,7 +50,7 @@ public class MainActivityService extends Service {
         return null;
     }
 
-//    private void runningNotif() {
+    //    private void runningNotif() {
 //        RemoteViews viewCollapse = new RemoteViews(getPackageName(), R.layout.activity_notif_collapsed);
 //        RemoteViews viewExpand = new RemoteViews(getPackageName(), R.layout.activity_notif_expanded_1);
 //        NotificationCompat.Builder builder =

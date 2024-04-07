@@ -20,6 +20,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
@@ -122,7 +123,7 @@ public class MainActivity extends AppCompatActivity {
                 if (!value.equals("0") && !value.isEmpty()) {
                     soundRes.setText("DETECTED");
                     soundRes.setTextColor(Color.RED);
-                    summaryNotification();
+//                    summaryNotification();
 //                    makeNotifSound();
                 } else if ("0".equals(value)) {
                     soundRes.setText("CLEAR");
@@ -135,7 +136,7 @@ public class MainActivity extends AppCompatActivity {
 
             }
         });
-        ListenerTemp listenerTemp = new ListenerTemp(tempRes);
+        ListenerTemp listenerTemp = new ListenerTemp(this, tempRes);
         tempValue.addValueEventListener(listenerTemp);
 //        tempValue.addValueEventListener(new ValueEventListener() {
 //            @Override
@@ -152,7 +153,8 @@ public class MainActivity extends AppCompatActivity {
 //                    if (value >= 38) {
 //                        textColor = Color.RED;
 ////                        summaryNotification();
-////                        makeNotifTemp("too hot.");
+////                        makeNotifTemp();makeNotifTemp("too hot.");
+//                        makeNotifMotion();
 //                    } else if (value >= 23) {
 //                        textColor = Color.rgb(255, 165, 0);
 //                    } else if (value >= 20) {
@@ -251,7 +253,7 @@ public class MainActivity extends AppCompatActivity {
         return false;
     }
 
-    private void summaryNotification() {
+    void summaryNotification() {
         Notification notification = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_1_ID).setSmallIcon(R.drawable.notif_logo).setGroup("NOTIFICATION GROUP").setGroupSummary(true).setStyle(new NotificationCompat.InboxStyle()).setPriority(NotificationCompat.PRIORITY_DEFAULT).build();
 //        NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         notificationManager.notify(20, notification);
@@ -259,50 +261,44 @@ public class MainActivity extends AppCompatActivity {
 
     void makeNotifSound() {
         summaryNotification();
-        Notification notification = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_1_ID).setSmallIcon(R.drawable.notif_logo).setContentTitle("Sound Sensor").setContentText("Sound has been detected in the crib!").setAutoCancel(true).setGroup("NOTIFICATION GROUP").setPriority(NotificationCompat.PRIORITY_DEFAULT).build();
+        Notification notification = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_1_ID).setSmallIcon(R.drawable.notif_logo).setContentTitle("[ALERT] Sound").setContentText("Sound has been detected in the crib!").setAutoCancel(true).setGroup("NOTIFICATION GROUP").setPriority(NotificationCompat.PRIORITY_DEFAULT).build();
         int notificationId = notificationIdCounterSound++;
         notificationManager.notify(notificationId, notification);
     }
 
     void makeNotifMotion() {
-//        if (!notifMotionSent) {
-        Notification notification = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_1_ID).setSmallIcon(R.drawable.notif_logo).setContentTitle("[ALERT]Motion").setContentText("Movement has been detected in the crib!").setAutoCancel(true).setGroup("NOTIFICATION GROUP").setPriority(NotificationCompat.PRIORITY_DEFAULT).build();
+        if (!notifMotionSent) {
+        Notification notification = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_1_ID).setSmallIcon(R.drawable.notif_logo).setContentTitle("[ALERT] Motion").setContentText("Movement has been detected in the crib!").setAutoCancel(true).setGroup("NOTIFICATION GROUP").setPriority(NotificationCompat.PRIORITY_DEFAULT).build();
         int notificationId = notificationIdCounterMotion++;
         notificationManager.notify(notificationId, notification);
         summaryNotification();
-//            notifMotionSent = true;
-//            new Handler().postDelayed(new Runnable() {
-//                @Override
-//                public void run() {
-//                    notifMotionSent = false;
-//                }
-//            }, 10000);
-//        }
+            notifMotionSent = true;
+            new Handler().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    notifMotionSent = false;
+                }
+            }, 10000);
+        }
     }
 
     void makeNotifTemp(String s) {
-        if (!notifMotionSent) {
-            String channelID = "CRADLEMON_NOTIFICATIONS";
-            NotificationCompat.Builder builder = new NotificationCompat.Builder(getApplicationContext(), channelID);
-            builder.setSmallIcon(R.drawable.notif_logo).setContentTitle("[Alert]Temp").setContentText("The temperature is " + s).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_DEFAULT);
-//            Intent intent = new Intent(getApplicationContext(), MainActivity.class);
-//            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-//                    .putExtra("dataMotion", "Motion value");
-//
-//            PendingIntent pendingIntent = PendingIntent.getActivity(getApplicationContext(), 0, intent, PendingIntent.FLAG_MUTABLE);
-//            builder.setContentIntent(pendingIntent);
-
-
+        if (notifTempSent == false) {
+            Notification notification = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_1_ID).setSmallIcon(R.drawable.notif_logo).setContentTitle("[ALERT] Temperature").setContentText("The temperature is " + s).setAutoCancel(true).setGroup("NOTIFICATION GROUP").setPriority(NotificationCompat.PRIORITY_DEFAULT).build();
             // Use a unique notification ID for each notification
-            int notificationId = notificationIdCounterMotion++;
-            notificationManager.notify(notificationId, builder.build());
-//            notifMotionSent = true;
-//            new Handler().postDelayed(new Runnable() {
-//                @Override
-//                public void run() {
-//                    notifMotionSent = false;
-//                }
-//            }, 5000);
+            int notificationId = notificationIdCounterTemperature++;
+            notificationManager.notify(notificationId, notification);
+            notifTempSent = true;
+            System.out.println("Kakasend lang");
+            System.out.println(notifTempSent);
+            new Handler().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    notifTempSent = false;
+                    System.out.println("Pwede na magsend uli!");
+                    System.out.println(notifTempSent);
+                }
+            }, 10000);
         }
     }
 
