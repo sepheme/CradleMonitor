@@ -1,5 +1,8 @@
 package com.emseph.cradlemonitor;
 
+import static com.emseph.cradlemonitor.ListenerBtnClick.*;
+import static com.emseph.cradlemonitor.BtnEventListener.*;
+
 import static com.emseph.cradlemonitor.AppClass.CHANNEL_1_ID;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -10,21 +13,14 @@ import androidx.core.content.ContextCompat;
 import android.Manifest;
 import android.app.ActivityManager;
 import android.app.Notification;
-import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.CountDownTimer;
-import android.os.Handler;
-import android.view.View;
-import android.widget.Button;
 import android.widget.ImageButton;
-import android.widget.RemoteViews;
 import android.widget.TextView;
 
 import com.firebase.client.DataSnapshot;
@@ -35,13 +31,10 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
 public class MainActivity extends AppCompatActivity {
-    private ImageButton btnFan, btnNet, btnCradle,
-            btnMPlay, btnMPrev, btnMNext, btnMLoop, btnMRefresh;
+    private ImageButton btnFan, btnNet, btnCradle;
+    public static ImageButton btnMPlay, btnMPrev, btnMNext, btnMLoop, btnMRefresh;
 
-    private Firebase motionValue, soundValue, tempValue,
-            motorValue,netValue,  fanValue,
-            motorBufferFB,netBufferFB,fanBufferFB,
-            musicStatusValue, musicCycle;
+    private Firebase motionValue, soundValue, tempValue, motorValue, netValue, fanValue, musicStatusValue, musicCycle;
     private DatabaseReference databaseReference;
     private TextView motionRes, soundRes, tempRes, txtMusic;
     private String musicStatusListener;
@@ -52,10 +45,11 @@ public class MainActivity extends AppCompatActivity {
     int notificationIdCounterSound = 200;
     int notificationIdCounterTemperature = 300;
     boolean notifMotionSent = false, notifSoundSent = false, notifTempSent = false;
-    int mp3Stat = 0, mp3Cycle = 0;
+    public static int mp3Stat = 0, mp3Cycle = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         //Checks for notification permissions
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -65,10 +59,9 @@ public class MainActivity extends AppCompatActivity {
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        Functions functions = new Functions();
+        GeneralFunctions generalFunctions = new GeneralFunctions();
 
         notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-
 
 //        Firebase Components
         Firebase.setAndroidContext(this);
@@ -77,10 +70,6 @@ public class MainActivity extends AppCompatActivity {
         fanValue = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/motor/fan");
         motorValue = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/motor/crib");
         netValue = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/motor/net");
-//        OUTPUT BUFFERS
-        fanBufferFB = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/motor/fps");
-        motorBufferFB = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/motor/cps");
-        netBufferFB = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/motor/nps");
 //        SENSOR VALUES
         motionValue = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/values/motion");
         soundValue = new Firebase("https://cradle-monitor-default-rtdb.firebaseio.com/values/sound");
@@ -101,25 +90,9 @@ public class MainActivity extends AppCompatActivity {
         btnMPrev = findViewById(R.id.btnPrevious);
         btnMLoop = findViewById(R.id.btnLoopPlay);
         btnMRefresh = findViewById(R.id.btnRefresh);
+
 //        Event Listeners
-        musicCycle.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                String value = dataSnapshot.getValue(String.class); // Use explicit data type conversion
-                if (value.isEmpty() || "0".equals(value)) {
-                    btnMLoop.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
-                    mp3Cycle = 0;
-                } else {
-                    btnMLoop.setBackground(getDrawable(R.drawable.layout_circular_green_filled));
-                    mp3Cycle = 1;
-                }
-            }
 
-            @Override
-            public void onCancelled(FirebaseError firebaseError) {
-
-            }
-        });
         motionValue.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
@@ -162,89 +135,33 @@ public class MainActivity extends AppCompatActivity {
 
             }
         });
-        tempValue.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                if (dataSnapshot.exists()) {
-                    String valString = dataSnapshot.getValue().toString();
-                    double value = (double) Double.parseDouble(valString);
-//                    double value = (double) dataSnapshot.getValue();
-                    System.out.println("TEMP VALUE: " + value);
-                    double valueF = functions.tempConvertF(value);
-                    double valueK = functions.tempConvertK(value);
-                    tempRes.setText(String.format("%.2f°C | %.2f°F | %.2fK", value, valueF, valueK));
-                    int textColor;
-                    if (value >= 38) {
-                        textColor = Color.RED;
-//                        summaryNotification();
-//                        makeNotifTemp("too hot.");
-                    } else if (value >= 23) {
-                        textColor = Color.rgb(255, 165, 0);
-                    } else if (value >= 20) {
-                        textColor = Color.GREEN;
-                    } else {
-                        // Handle cases where valueInt is less than 20 (customize as needed)
-                        textColor = Color.BLUE;
-                    }
-                    tempRes.setTextColor(textColor);
-                }
-            }
-
-            @Override
-            public void onCancelled(FirebaseError firebaseError) {
-
-            }
-        });
-
-//        Button Event Listeners
-        fanValue.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                String value = dataSnapshot.getValue().toString();
-                if (value.equals("0")) {
-                    btnFan.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
-                    bufferFan = 0;
-                } else if (value.equals("1")) {
-                    btnFan.setBackground(getDrawable(R.drawable.layout_circular_green_filled));
-                    bufferFan = 1;
-                }
-            }
-
-            @Override
-            public void onCancelled(FirebaseError firebaseError) {
-
-            }
-        });
-
-        motorValue.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                String value = dataSnapshot.getValue().toString();
-                if (value.equals("0")) {
-                    btnCradle.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
-                    bufferMotor = 0;
-                } else if (value.equals("1")) {
-                    btnCradle.setBackground(getDrawable(R.drawable.layout_circular_green_filled));
-                    bufferMotor = 1;
-                }
-            }
-
-            @Override
-            public void onCancelled(FirebaseError firebaseError) {
-
-            }
-        });
-//        fanBufferFB.addValueEventListener(new ValueEventListener() {
+        ListenerTemp listenerTemp = new ListenerTemp(tempRes);
+        tempValue.addValueEventListener(listenerTemp);
+//        tempValue.addValueEventListener(new ValueEventListener() {
 //            @Override
 //            public void onDataChange(DataSnapshot dataSnapshot) {
-//                String val_init = dataSnapshot.getValue().toString();
-//                int val_final = Integer.parseInt(val_init);
-//                bufferFan = val_final;
-//                if(bufferFan == 0){
-//                    btnFan.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
-//                }
-//                else{
-//                    btnFan.setBackground(getDrawable(R.drawable.layout_circular_green_filled));
+//                if (dataSnapshot.exists()) {
+//                    String valString = dataSnapshot.getValue().toString();
+//                    double value = (double) Double.parseDouble(valString);
+////                    double value = (double) dataSnapshot.getValue();
+//                    System.out.println("TEMP VALUE: " + value);
+//                    double valueF = generalFunctions.tempConvertF(value);
+//                    double valueK = generalFunctions.tempConvertK(value);
+//                    tempRes.setText(String.format("%.2f°C | %.2f°F | %.2fK", value, valueF, valueK));
+//                    int textColor;
+//                    if (value >= 38) {
+//                        textColor = Color.RED;
+////                        summaryNotification();
+////                        makeNotifTemp("too hot.");
+//                    } else if (value >= 23) {
+//                        textColor = Color.rgb(255, 165, 0);
+//                    } else if (value >= 20) {
+//                        textColor = Color.GREEN;
+//                    } else {
+//                        // Handle cases where valueInt is less than 20 (customize as needed)
+//                        textColor = Color.BLUE;
+//                    }
+//                    tempRes.setTextColor(textColor);
 //                }
 //            }
 //
@@ -254,241 +171,47 @@ public class MainActivity extends AppCompatActivity {
 //            }
 //        });
 
-//        motorBufferFB.addValueEventListener(new ValueEventListener() {
-//            @Override
-//            public void onDataChange(DataSnapshot dataSnapshot) {
-//                String val_init = dataSnapshot.getValue().toString();
-//                int val_final = Integer.parseInt(val_init);
-//                bufferMotor = val_final;
-//                System.out.println("Motor status: "+ val_final);
-//                if(bufferMotor == 0){
-//                    btnCradle.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
-//                }
-//                else{
-//                    btnCradle.setBackground(getDrawable(R.drawable.layout_circular_green_filled));
-//                }
-//            }
-//
-//            @Override
-//            public void onCancelled(FirebaseError firebaseError) {
-//
-//            }
-//        });
+        /*
+        Button Event Listeners
+        Uses static subclasses in the BtnEventListener Class
+        */
+        FanListener fanListener = new FanListener(this, btnFan);
+        MotorListener motorListener = new MotorListener(this, btnCradle);
+        MusicCycleListener musicCycleListener = new MusicCycleListener(this, btnMLoop);
+        MusicStatusListener musicStatusListener = new MusicStatusListener(btnMPlay, txtMusic);
+        NetListener netListener = new NetListener(btnNet, this);
 
-        netValue.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                String value = dataSnapshot.getValue().toString();
-                if (value.equals("0")) {
-                    btnNet.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
-                } else if (value.equals("1")) {
-                    btnNet.setBackground(getDrawable(R.drawable.layout_circular_green_filled));
-                }
-            }
+        fanValue.addValueEventListener(fanListener);
+        motorValue.addValueEventListener(motorListener);
+        musicCycle.addValueEventListener(musicCycleListener);
+        musicStatusValue.addValueEventListener(musicStatusListener);
+        netValue.addValueEventListener(netListener);
 
-            @Override
-            public void onCancelled(FirebaseError firebaseError) {
-
-            }
-        });
+        /*
+        Button Action Listeners
+        Uses static subclasses in ListenerBtnClick Class
+        */
+        ClickFan clickFan = new ClickFan(fanValue, databaseReference);
+        ClickMotor clickMotor = new ClickMotor(motorValue, databaseReference);
+        ClickNet clickNet = new ClickNet(netValue, databaseReference);
 
 
-        musicStatusValue.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                String value = dataSnapshot.getValue().toString();
-                if (value.equals("Paused")) {
-                    mp3Stat = 0;
-                    btnMPlay.setImageResource(R.drawable.ic_mp3_play);
-                    txtMusic.setText("Play");
-                } else if (value.equals("Playing")) {
-                    mp3Stat = 1;
-                    btnMPlay.setImageResource(R.drawable.ic_pause);
-                    txtMusic.setText("Pause");
-                }
-            }
+        ClickLoop clickLoop = new ClickLoop(databaseReference, musicCycle);
+        ClickNext clickNext = new ClickNext(databaseReference);
+        ClickPlay clickPlay = new ClickPlay(databaseReference, musicStatusValue);
+        ClickPrev clickPrev = new ClickPrev(databaseReference);
+        ClickReset clickReset = new ClickReset(databaseReference, generalFunctions);
 
-            @Override
-            public void onCancelled(FirebaseError firebaseError) {
+        btnCradle.setOnClickListener(clickMotor);
+        btnFan.setOnClickListener(clickFan);
+        btnNet.setOnClickListener(clickNet);
 
-            }
-        });
-        musicCycle.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                String value = dataSnapshot.getValue().toString();
-                if (value.equals("0")) {
-                    btnMLoop.setBackground(getDrawable(R.drawable.layout_circular_red_filled));
-
-                } else if (value.equals("1")) {
-                    btnMLoop.setBackground(getDrawable(R.drawable.layout_circular_green_filled));
-
-                }
-            }
-
-            @Override
-            public void onCancelled(FirebaseError firebaseError) {
-
-            }
-        });
-
-//        Button Action Listeners
-        btnCradle.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                functions.disableBtn((ImageButton) view);
-                motorValue.addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(DataSnapshot dataSnapshot) {
-                        String value = "" + bufferMotor;
-                        System.out.println("Motor Value: " + value);
-                        if (value.equals("0")) {
-                            databaseReference.child("motor/crib").setValue("1");
-                            databaseReference.child("motor/cps").setValue("1");
-                        } else if (value.equals("1")) {
-                            databaseReference.child("motor/crib").setValue("0");
-                            databaseReference.child("motor/cps").setValue("0");
-                        }
-                    }
-
-                    @Override
-                    public void onCancelled(FirebaseError firebaseError) {
-                    }
-                });
-            }
-        });
-
-        btnFan.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                functions.disableBtn((ImageButton) view);
-                fanValue.addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(DataSnapshot dataSnapshot) {
-                        String value = "" + bufferFan;
-                        if (value.equals("0")) {
-                            databaseReference.child("motor/fan").setValue("1");
-                            databaseReference.child("motor/fps").setValue("1");
-
-                        } else if (value.equals("1")) {
-                            databaseReference.child("motor/fan").setValue("0");
-                            databaseReference.child("motor/fps").setValue("0");
-                        }
-                    }
-                    @Override
-                    public void onCancelled(FirebaseError firebaseError) {
-
-                    }
-                });
-            }
-        });
-
-        btnNet.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                functions.disableBtn((ImageButton) view);
-                netValue.addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(DataSnapshot dataSnapshot) {
-                        String value = dataSnapshot.getValue().toString();
-                        if (value.equals("0")) {
-                            databaseReference.child("motor/net").setValue("1");
-                        } else if (value.equals("1")) {
-                            databaseReference.child("motor/net").setValue("0");
-                        }
-                    }
-
-                    @Override
-                    public void onCancelled(FirebaseError firebaseError) {
-
-                    }
-                });
-            }
-        });
-
-
-        btnMPlay.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                functions.disableBtn((ImageButton) view);
-                switch (mp3Stat) {
-                    case 0:
-                        databaseReference.child("music/buffer/command").setValue("p");
-                        mp3Stat = 1;
-                        break;
-                    case 1:
-                        databaseReference.child("music/buffer/command").setValue("P");
-                        mp3Stat = 0;
-                        break;
-                }
-            }
-        });
-        btnMNext.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                functions.disableBtn((ImageButton) view);
-                switch (mp3Stat) {
-                    default:
-                        databaseReference.child("music/buffer/command").setValue(">");
-                        mp3Stat = 1;
-                        break;
-                }
-            }
-        });
-        btnMPrev.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                functions.disableBtn((ImageButton) view);
-                switch (mp3Stat) {
-                    default:
-                        mp3Stat = 1;
-                        databaseReference.child("music/buffer/command").setValue("<");
-                        break;
-                }
-            }
-        });
-        btnMLoop.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                functions.disableBtn((ImageButton) view);
-                switch (mp3Stat) {
-                    default:
-                        databaseReference.child("music/buffer/command").setValue("s");
-                        break;
-                }
-            }
-        });
-        btnMRefresh.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                functions.disableBtn((ImageButton) view);
-                databaseReference.child("music/buffer/command").setValue("r");
-                mp3Stat = 0;
-                btnMPlay.setImageResource(R.drawable.ic_mp3_play);
-                btnMPlay.setEnabled(false);
-                btnMNext.setEnabled(false);
-                btnMPrev.setEnabled(false);
-                btnMLoop.setEnabled(false);
-                new CountDownTimer(8000, 10) {
-                    @Override
-                    public void onTick(long millisUntilFinished) {
-                    }
-
-                    @Override
-                    public void onFinish() {
-                        btnMPlay.setEnabled(true);
-                        btnMNext.setEnabled(true);
-                        btnMPrev.setEnabled(true);
-                        btnMLoop.setEnabled(true);
-                    }
-
-                }.start();
-            }
-        });
-
+        btnMLoop.setOnClickListener(clickLoop);
+        btnMPlay.setOnClickListener(clickPlay);
+        btnMNext.setOnClickListener(clickNext);
+        btnMPrev.setOnClickListener(clickPrev);
+        btnMRefresh.setOnClickListener(clickReset);
     }
-
-
 
 
     @Override
@@ -500,7 +223,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onStop() {
-        startServiceIfNeeded(); 
+        startServiceIfNeeded();
         super.onStop();
     }
 
@@ -582,34 +305,5 @@ public class MainActivity extends AppCompatActivity {
 //            }, 5000);
         }
     }
-
-    void makeNotifMotor(String s) {
-        String channelID = "CRADLEMON_NOTIFICATIONS";
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(getApplicationContext(), channelID);
-        builder.setSmallIcon(R.drawable.notif_logo).setContentTitle("").setContentText("Motor is now " + s).setAutoCancel(true)
-//                .setOngoing(true)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT);
-        Intent intent = new Intent(getApplicationContext(), MainActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("Motor Status", "ON/OFF");
-
-        PendingIntent pendingIntent = PendingIntent.getActivity(getApplicationContext(), 0, intent, PendingIntent.FLAG_MUTABLE);
-        builder.setContentIntent(pendingIntent);
-        NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            NotificationChannel notificationChannel = notificationManager.getNotificationChannel(channelID);
-            if (notificationChannel == null) {
-                int importance = NotificationManager.IMPORTANCE_HIGH;
-                notificationChannel = new NotificationChannel(channelID, "Notifications", importance);
-                notificationChannel.setLightColor(Color.GREEN);
-                notificationChannel.enableVibration(true);
-                notificationManager.createNotificationChannel(notificationChannel);
-            }
-        }
-
-        notificationManager.notify(500, builder.build());
-
-    }
-
 
 }

@@ -3,7 +3,7 @@ import android.os.CountDownTimer;
 import android.widget.ImageButton;
 
 
-public class Functions {
+public class GeneralFunctions {
 
     void disableBtn(ImageButton button) {
         button.setEnabled(false);
