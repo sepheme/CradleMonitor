@@ -29,11 +29,11 @@ public class AppClass extends Application {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannelGroup BG_SERVICE_GROUP = new NotificationChannelGroup(
                     CG_FG_ID,
-                    "Background Service Group"
+                    "Cradle Monitor Foreground"
             );
             NotificationChannelGroup NOTIFICATION_GROUP = new NotificationChannelGroup(
                     CG_N_ID,
-                    "Notification Group"
+                    "Cradle Monitor Notifications"
             );
             NotificationChannel channelFG = new NotificationChannel(
                     CHANNEL_FG_ID,

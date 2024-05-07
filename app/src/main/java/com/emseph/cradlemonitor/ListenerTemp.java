@@ -35,10 +35,9 @@ class ListenerTemp implements ValueEventListener {
             double valueK = generalFunctions.tempConvertK(value);
             tempRes.setText(String.format("%.2f°C | %.2f°F | %.2fK", value, valueF, valueK));
             int textColor;
-            if (value >= 38) {
+            if (value >= 35) {
                 textColor = Color.RED;
-//                mainActivity.summaryNotification();
-//                mainActivity.makeNotifTemp("too hot!");
+                mainActivity.makeNotifTemp(valString + "°C.\nPlease turn on the fan.");
             } else if (value >= 23) {
                 textColor = Color.rgb(255, 165, 0);
             } else if (value >= 20) {
@@ -52,7 +51,6 @@ class ListenerTemp implements ValueEventListener {
 
     @Override
     public void onCancelled(FirebaseError firebaseError) {
-        // Handle errors if needed
     }
 }
 

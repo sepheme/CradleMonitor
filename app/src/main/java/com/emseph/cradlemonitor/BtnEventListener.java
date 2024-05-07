@@ -16,12 +16,14 @@ in the Application.
 public class BtnEventListener {
 
     public static class FanListener implements ValueEventListener {
-        private ImageButton btnFan;
         private Context context;
+        private ImageButton btnFan;
+        private TextView txtFan;
 
-        public FanListener(Context context, ImageButton imageButton) {
+        public FanListener(Context context, ImageButton btnFan, TextView txtFan) {
             this.context = context;
-            this.btnFan = imageButton;
+            this.btnFan = btnFan;
+            this.txtFan = txtFan;
         }
 
         @Override
@@ -29,8 +31,10 @@ public class BtnEventListener {
             String value = dataSnapshot.getValue().toString();
             if (value.equals("0")) {
                 btnFan.setBackground(context.getDrawable(R.drawable.layout_circular_red_filled));
+                txtFan.setText("CLOSED");
             } else if (value.equals("1")) {
                 btnFan.setBackground(context.getDrawable(R.drawable.layout_circular_green_filled));
+                txtFan.setText("OPEN");
             }
         }
 
@@ -41,12 +45,14 @@ public class BtnEventListener {
     }
 
     public static class MotorListener implements ValueEventListener {
-        private ImageButton btnCradle;
         private Context context;
+        private ImageButton btnCradle;
+        private TextView txtCradle;
 
-        public MotorListener(Context context, ImageButton btnCradle) {
-            this.btnCradle = btnCradle;
+        public MotorListener(Context context, ImageButton btnCradle, TextView txtCradle) {
             this.context = context;
+            this.btnCradle = btnCradle;
+            this.txtCradle = txtCradle;
         }
 
         @Override
@@ -54,8 +60,10 @@ public class BtnEventListener {
             String value = dataSnapshot.getValue().toString();
             if (value.equals("0")) {
                 btnCradle.setBackground(context.getDrawable(R.drawable.layout_circular_red_filled));
+                txtCradle.setText("CLOSED");
             } else if (value.equals("1")) {
                 btnCradle.setBackground(context.getDrawable(R.drawable.layout_circular_green_filled));
+                txtCradle.setText("OPEN");
             }
         }
 
@@ -128,19 +136,23 @@ public class BtnEventListener {
     public static class NetListener implements ValueEventListener {
         private ImageButton btnNet;
         private Context context;
+        private TextView txtNet;
 
-        public NetListener(ImageButton btnNet, Context context) {
-            this.btnNet = btnNet;
+        public NetListener(Context context, ImageButton btnNet, TextView txtNet) {
             this.context = context;
+            this.btnNet = btnNet;
+            this.txtNet = txtNet;
         }
 
         @Override
         public void onDataChange(DataSnapshot dataSnapshot) {
             String value = dataSnapshot.getValue().toString();
             if (value.equals("0")) {
-                btnNet.setBackground(context.getDrawable(R.drawable.layout_circular_red_filled));
-            } else if (value.equals("1")) {
                 btnNet.setBackground(context.getDrawable(R.drawable.layout_circular_green_filled));
+                txtNet.setText("OPEN");
+            } else if (value.equals("1")) {
+                btnNet.setBackground(context.getDrawable(R.drawable.layout_circular_red_filled));
+                txtNet.setText("CLOSED");
             }
         }
 

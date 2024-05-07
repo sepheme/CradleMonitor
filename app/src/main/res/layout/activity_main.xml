@@ -175,6 +175,12 @@
             android:layout_height="match_parent"
             android:orientation="vertical"
             android:layout_weight="1">
+            <TextView
+                android:id="@+id/txtFan"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="CLOSED"/>
             <ImageButton
                 android:id="@+id/btnFan"
                 android:layout_width="60sp"
@@ -190,14 +196,20 @@
         </LinearLayout>
         <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:orientation="vertical"
             android:layout_weight="1">
+            <TextView
+                android:id="@+id/txtNet"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="OPEN"
+                android:layout_gravity="center"/>
             <ImageButton
                 android:id="@+id/btnNet"
                 android:layout_width="60sp"
                 android:layout_height="60sp"
-                android:background="@drawable/layout_circular_red_filled"
+                android:background="@drawable/layout_circular_green_filled"
                 android:src="@drawable/ic_net"
                 android:layout_gravity="center"/>
             <TextView
@@ -212,6 +224,12 @@
             android:layout_height="match_parent"
             android:orientation="vertical"
             android:layout_weight="1">
+            <TextView
+                android:id="@+id/txtCradle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="CLOSED"/>
             <ImageButton
                 android:id="@+id/btnCradle"
                 android:layout_width="60sp"

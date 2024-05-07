@@ -93,7 +93,7 @@ public class MainActivityService extends Service {
                         .setSubText("Background Service")
                         .setContentText("Cradle Monitor is running in the background")
                         .setOngoing(true)
-                        .setAutoCancel(true)
+                        .setAutoCancel(false)
                         .setGroup("BG_SERVICE_GROUP")
                         .setPriority(NotificationCompat.PRIORITY_HIGH);
         Intent intent = new Intent(getApplicationContext(), MainActivity.class);

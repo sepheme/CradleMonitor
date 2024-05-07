@@ -21,6 +21,7 @@ import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
@@ -37,12 +38,11 @@ public class MainActivity extends AppCompatActivity {
 
     private Firebase motionValue, soundValue, tempValue, motorValue, netValue, fanValue, musicStatusValue, musicCycle;
     private DatabaseReference databaseReference;
-    private TextView motionRes, soundRes, tempRes, txtMusic;
-    private String musicStatusListener;
-    private int bufferMotor, bufferFan, bufferNet;
+    private TextView motionRes, soundRes, tempRes;
+    private TextView txtCradle, txtFan, txtMusic, txtNet;
 
     NotificationManager notificationManager;
-    int notificationIdCounterMotion = 100; // Initialize a counter for unique notification IDs
+    int notificationIdCounterMotion = 100;
     int notificationIdCounterSound = 200;
     int notificationIdCounterTemperature = 300;
     boolean notifMotionSent = false, notifSoundSent = false, notifTempSent = false;
@@ -61,9 +61,8 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         GeneralFunctions generalFunctions = new GeneralFunctions();
-
+//        Instantiate Notification Manager.
         notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-
 //        Firebase Components
         Firebase.setAndroidContext(this);
         databaseReference = FirebaseDatabase.getInstance().getReference();
@@ -82,106 +81,42 @@ public class MainActivity extends AppCompatActivity {
         motionRes = findViewById(R.id.menuMotionValue);
         soundRes = findViewById(R.id.menuSoundValue);
         tempRes = findViewById(R.id.menuTempVal);
+
+        txtCradle = findViewById(R.id.txtCradle);
+        txtFan = findViewById(R.id.txtFan);
         txtMusic = findViewById(R.id.txtMusic);
+        txtNet = findViewById(R.id.txtNet);
+
         btnCradle = findViewById(R.id.btnCradle);
         btnFan = findViewById(R.id.btnFan);
         btnNet = findViewById(R.id.btnNet);
+
         btnMPlay = findViewById(R.id.btnPlay);
         btnMNext = findViewById(R.id.btnNext);
         btnMPrev = findViewById(R.id.btnPrevious);
         btnMLoop = findViewById(R.id.btnLoopPlay);
         btnMRefresh = findViewById(R.id.btnRefresh);
 
-//        Event Listeners
-
-        motionValue.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                String value = dataSnapshot.getValue(String.class); // Use explicit data type conversion
-
-                if (!value.isEmpty() && !"0".equals(value)) { // Invert the condition to check for non-empty and not equal to "0"
-                    motionRes.setText("DETECTED");
-                    motionRes.setTextColor(Color.RED);
-//                    summaryNotification();
-//                    makeNotifMotion();
-                } else if ("0".equals(value)) {
-                    motionRes.setText("CLEAR");
-                    motionRes.setTextColor(Color.rgb(0, 235, 0));
-                }
-            }
-
-
-            @Override
-            public void onCancelled(FirebaseError firebaseError) {
-
-            }
-        });
-        soundValue.addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                String value = dataSnapshot.getValue().toString();
-                if (!value.equals("0") && !value.isEmpty()) {
-                    soundRes.setText("DETECTED");
-                    soundRes.setTextColor(Color.RED);
-//                    summaryNotification();
-//                    makeNotifSound();
-                } else if ("0".equals(value)) {
-                    soundRes.setText("CLEAR");
-                    soundRes.setTextColor(Color.GREEN);
-                }
-            }
-
-            @Override
-            public void onCancelled(FirebaseError firebaseError) {
-
-            }
-        });
+        /*
+        Sensor Event Listeners
+        Uses constructors in ListenerMotion, ListenerSound, and ListenerTemp Class
+        */
         ListenerTemp listenerTemp = new ListenerTemp(this, tempRes);
+        ListenerMotion listenerMotion = new ListenerMotion(this, motionRes);
+        ListenerSound listenerSound = new ListenerSound(this, soundRes);
         tempValue.addValueEventListener(listenerTemp);
-//        tempValue.addValueEventListener(new ValueEventListener() {
-//            @Override
-//            public void onDataChange(DataSnapshot dataSnapshot) {
-//                if (dataSnapshot.exists()) {
-//                    String valString = dataSnapshot.getValue().toString();
-//                    double value = (double) Double.parseDouble(valString);
-////                    double value = (double) dataSnapshot.getValue();
-//                    System.out.println("TEMP VALUE: " + value);
-//                    double valueF = generalFunctions.tempConvertF(value);
-//                    double valueK = generalFunctions.tempConvertK(value);
-//                    tempRes.setText(String.format("%.2f°C | %.2f°F | %.2fK", value, valueF, valueK));
-//                    int textColor;
-//                    if (value >= 38) {
-//                        textColor = Color.RED;
-////                        summaryNotification();
-////                        makeNotifTemp();makeNotifTemp("too hot.");
-//                        makeNotifMotion();
-//                    } else if (value >= 23) {
-//                        textColor = Color.rgb(255, 165, 0);
-//                    } else if (value >= 20) {
-//                        textColor = Color.GREEN;
-//                    } else {
-//                        // Handle cases where valueInt is less than 20 (customize as needed)
-//                        textColor = Color.BLUE;
-//                    }
-//                    tempRes.setTextColor(textColor);
-//                }
-//            }
-//
-//            @Override
-//            public void onCancelled(FirebaseError firebaseError) {
-//
-//            }
-//        });
+        motionValue.addValueEventListener(listenerMotion);
+        soundValue.addValueEventListener(listenerSound);
 
         /*
         Button Event Listeners
         Uses static subclasses in the BtnEventListener Class
         */
-        FanListener fanListener = new FanListener(this, btnFan);
-        MotorListener motorListener = new MotorListener(this, btnCradle);
+        FanListener fanListener = new FanListener(this, btnFan, txtFan);
+        MotorListener motorListener = new MotorListener(this, btnCradle, txtCradle);
         MusicCycleListener musicCycleListener = new MusicCycleListener(this, btnMLoop);
         MusicStatusListener musicStatusListener = new MusicStatusListener(btnMPlay, txtMusic);
-        NetListener netListener = new NetListener(btnNet, this);
+        NetListener netListener = new NetListener(this, btnNet, txtNet);
 
         fanValue.addValueEventListener(fanListener);
         motorValue.addValueEventListener(motorListener);
@@ -260,18 +195,42 @@ public class MainActivity extends AppCompatActivity {
     }
 
     void makeNotifSound() {
-        summaryNotification();
-        Notification notification = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_1_ID).setSmallIcon(R.drawable.notif_logo).setContentTitle("[ALERT] Sound").setContentText("Sound has been detected in the crib!").setAutoCancel(true).setGroup("NOTIFICATION GROUP").setPriority(NotificationCompat.PRIORITY_DEFAULT).build();
-        int notificationId = notificationIdCounterSound++;
-        notificationManager.notify(notificationId, notification);
+        if (!notifSoundSent) {
+            Notification notification =
+                    new NotificationCompat.Builder(getApplicationContext(), CHANNEL_1_ID)
+                            .setSmallIcon(R.drawable.notif_logo).setContentTitle("[ALERT] Sound")
+                            .setContentText("Sound has been detected in the crib!")
+                            .setAutoCancel(true)
+                            .setGroup("NOTIFICATION GROUP")
+                            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                            .build();
+            int notificationId = notificationIdCounterSound++;
+            notificationManager.notify(notificationId, notification);
+            summaryNotification();
+            notifSoundSent = true;
+            new Handler().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    notifSoundSent = false;
+                }
+            }, 10000);
+        }
+
+
     }
 
     void makeNotifMotion() {
         if (!notifMotionSent) {
-        Notification notification = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_1_ID).setSmallIcon(R.drawable.notif_logo).setContentTitle("[ALERT] Motion").setContentText("Movement has been detected in the crib!").setAutoCancel(true).setGroup("NOTIFICATION GROUP").setPriority(NotificationCompat.PRIORITY_DEFAULT).build();
-        int notificationId = notificationIdCounterMotion++;
-        notificationManager.notify(notificationId, notification);
-        summaryNotification();
+            Notification notification = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_1_ID)
+                    .setSmallIcon(R.drawable.notif_logo)
+                    .setContentTitle("[ALERT] Motion")
+                    .setContentText("Movement has been detected in the crib!")
+                    .setAutoCancel(true)
+                    .setGroup("NOTIFICATION GROUP")
+                    .setPriority(NotificationCompat.PRIORITY_DEFAULT).build();
+            int notificationId = notificationIdCounterMotion++;
+            notificationManager.notify(notificationId, notification);
+            summaryNotification();
             notifMotionSent = true;
             new Handler().postDelayed(new Runnable() {
                 @Override
@@ -283,20 +242,24 @@ public class MainActivity extends AppCompatActivity {
     }
 
     void makeNotifTemp(String s) {
-        if (notifTempSent == false) {
-            Notification notification = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_1_ID).setSmallIcon(R.drawable.notif_logo).setContentTitle("[ALERT] Temperature").setContentText("The temperature is " + s).setAutoCancel(true).setGroup("NOTIFICATION GROUP").setPriority(NotificationCompat.PRIORITY_DEFAULT).build();
+        if (!notifTempSent) {
+            Notification notification = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_1_ID)
+                    .setSmallIcon(R.drawable.notif_logo)
+                    .setContentTitle("[ALERT] Temperature")
+                    .setContentText("The temperature is " + s)
+                    .setAutoCancel(true)
+                    .setGroup("NOTIFICATION GROUP")
+                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                    .build();
             // Use a unique notification ID for each notification
             int notificationId = notificationIdCounterTemperature++;
             notificationManager.notify(notificationId, notification);
+            summaryNotification();
             notifTempSent = true;
-            System.out.println("Kakasend lang");
-            System.out.println(notifTempSent);
             new Handler().postDelayed(new Runnable() {
                 @Override
                 public void run() {
                     notifTempSent = false;
-                    System.out.println("Pwede na magsend uli!");
-                    System.out.println(notifTempSent);
                 }
             }, 10000);
         }
