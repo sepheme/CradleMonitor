@@ -199,7 +199,7 @@ public class MainActivity extends AppCompatActivity {
             Notification notification =
                     new NotificationCompat.Builder(getApplicationContext(), CHANNEL_1_ID)
                             .setSmallIcon(R.drawable.notif_logo).setContentTitle("[ALERT] Sound")
-                            .setContentText("Sound has been detected in the crib!")
+                            .setContentText("Sound has been detected in/near the crib!")
                             .setAutoCancel(true)
                             .setGroup("NOTIFICATION GROUP")
                             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
